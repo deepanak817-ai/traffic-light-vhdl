@@ -1,0 +1,53 @@
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;
+
+entity traffic_light is
+    Port ( clk : in STD_LOGIC;
+           reset : in STD_LOGIC;
+           red : out STD_LOGIC;
+           yellow : out STD_LOGIC;
+           green : out STD_LOGIC);
+end traffic_light;
+
+architecture Behavioral of traffic_light is
+    type state_type is (RED_S, GREEN_S, YELLOW_S);
+    signal state : state_type := RED_S;
+    signal count : integer := 0;
+begin
+    process(clk, reset)
+    begin
+        if reset = '1' then
+            state <= RED_S;
+            count <= 0;
+        elsif rising_edge(clk) then
+            case state is
+                when RED_S =>
+                    if count = 9 then
+                        state <= GREEN_S;
+                        count <= 0;
+                    else
+                        count <= count + 1;
+                    end if;
+                when GREEN_S =>
+                    if count = 9 then
+                        state <= YELLOW_S;
+                        count <= 0;
+                    else
+                        count <= count + 1;
+                    end if;
+                when YELLOW_S =>
+                    if count = 2 then
+                        state <= RED_S;
+                        count <= 0;
+                    else
+                        count <= count + 1;
+                    end if;
+            end case;
+        end if;
+    end process;
+
+    red <= '1' when state = RED_S else '0';
+    yellow <= '1' when state = YELLOW_S else '0';
+    green <= '1' when state = GREEN_S else '0';
+end Behavioral;
